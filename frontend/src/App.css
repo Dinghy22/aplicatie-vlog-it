@@ -1,0 +1,32 @@
+.container{
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.decor-telefon {
+    bottom: 25px;
+    right: 5%;
+    width: 800px;
+    height: 700px;
+  }
+
+.decor-fantome {
+    bottom: 0px;
+    left: 3%;
+    width: 1200px;
+    height:400px;
+}
+
+.decor-testoasa {
+    top: 150px;
+    left: 16%;
+    width: 400px;
+    height: 450px;
+}

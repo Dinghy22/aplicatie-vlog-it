@@ -1,0 +1,23 @@
+.navbar-container{
+    width: 1917px;
+    height: 97px;
+    background-color: #2B4ED6;
+    border-radius: 30px;
+    position: absolute;
+    top: 0px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1;
+    
+}
+.navbar-left, .navbar-right{
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    
+    
+
+}
+
