@@ -1,6 +1,6 @@
-import "./bara_sus.css"
-import vlotITLogo from "../../assets/logo.png"
-import vlogCuvant from "../../assets/vlog_cuvant.png"
+import "./navbar.css"
+import vlotITLogo from "../../../assets/logo.png"
+import vlogCuvant from "../../../assets/vlog_cuvant.png"
 
 
 export default function Navbar(){
