@@ -1,4 +1,4 @@
-.navbar-container{
+.navbar-container {
     width: 1917px;
     height: 97px;
     background-color: #2B4ED6;
@@ -9,15 +9,26 @@
     justify-content: space-between;
     align-items: center;
     z-index: 1;
-    
 }
-.navbar-left, .navbar-right{
+
+.navbar-left,
+.navbar-right {
     align-items: center;
     display: flex;
     justify-content: space-between;
     padding: 20px;
     
-    
-
 }
 
+.navbar-right button,
+.navbar-link {
+    background-color: #2B4ED6;
+    color: white;
+    font-family: Montserrat;
+    border: none;
+    font-size: 24px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    
+}

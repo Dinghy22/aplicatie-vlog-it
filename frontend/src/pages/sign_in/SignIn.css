@@ -62,13 +62,3 @@
     margin-top: 50px;
     cursor: pointer;
 }
-.navbar-right button{
-    background-color: #2B4ED6;
-    color: white;
-    font-family: Montserrat;
-    font-style: Bold;
-    border: none;
-    font-size: 24px;
-    font-weight: 500;
-    cursor: pointer;
-}

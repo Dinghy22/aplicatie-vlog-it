@@ -1,6 +1,6 @@
 import "./SignUp.css"
 import InputObraznic from "./input/input.jsx"
-import Navbar from "./navbar/navbar.jsx"
+import Navbar from "../../components/navbar/Navbar.jsx"
 import nameImage from "../../assets/fullNameIcon.png"
 import phoneImage from "../../assets/phone.png"
 import mailImage from "../../assets/mail.png"
@@ -10,6 +10,7 @@ import testoasa from "../../assets/kilian.png"
 import fantome from "../../assets/fantome.png"
 
 import { useState } from "react"
+
 
 export default function SignUpPage(){
 
