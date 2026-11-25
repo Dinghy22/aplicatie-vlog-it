@@ -1,6 +1,6 @@
 import "./SignIn.css"
 import Navbar from "../../components/navbar/Navbar.jsx"
-import InputObraznic from "./input/input.jsx"
+import InputObraznic from "../../components/input/input.jsx"
 import lockImage from "../../assets/lock.png"
 import mailImage from "../../assets/mail.png"
 import telefonTrepied from "../../assets/telefon.png"
@@ -21,8 +21,8 @@ export default function SignInPage(){
                 <p>Bine ai venit, influencer IT!</p>
                 </div>
                 <div className="inputs-wrapper">
-                <InputObraznic text={'E-mail'} image={mailImage} setThing={setEmail}/>
-                <InputObraznic text={'Password'} image={lockImage} setThing={setPassword}/>
+                <InputObraznic value ={email} type="email" text={'E-mail'} image={mailImage} setThing={setEmail}/>
+                <InputObraznic value ={password} type="password" text={'Password'} image={lockImage} setThing={setPassword}/>
             </div>
             <div className="button-wrapper">
                 <button>

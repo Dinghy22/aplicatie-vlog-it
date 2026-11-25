@@ -44,9 +44,9 @@
     align-items: center;
     height: 20%;
 }
-.signup-container button{
-    width: 50%;
-    height: 50%;
+.signin-container button{
+  width: 50%;
+    height: 70px;
     border: none;
     border-radius: 10px;
     background-color:#322E33;;

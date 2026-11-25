@@ -1,16 +1,16 @@
-.home-page{
+
   .home-page {
     width: 100%;
     min-height: 100vh;
     display: flex;
+    justify-content: center;
     flex-direction: column;
     align-items: stretch;
     position: relative;
     isolation: isolate;
-    padding-top: 97px;
     box-sizing: border-box;
 }
-}
+
 .greeting-container{
  width: 100%;
     justify-content: center;

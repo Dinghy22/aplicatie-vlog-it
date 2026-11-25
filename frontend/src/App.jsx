@@ -9,9 +9,10 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<SignUpPage />} />
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<SignInPage />} />
-      <Route path="/home" element={<HomePage />} />
+      <Route path="/register" element={<SignUpPage />} />
+      
 </Routes>
   )
 

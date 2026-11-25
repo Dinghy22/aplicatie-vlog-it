@@ -1,7 +1,7 @@
 import "./input.css"
 export default function InputObraznic(props){
 
-    const {text, image, setThing} = props;
+    const {value, text,type, image, setThing} = props;
 
 
     const handleChange = (e) => {
@@ -10,7 +10,7 @@ export default function InputObraznic(props){
     return(
     <div className="input-wrapper">
         <img src={image} />
-        <input type="text" placeholder={text} onChange={handleChange}></input>
+        <input type={type} value={value} placeholder={text} onChange={handleChange}></input>
     </div>
     )
 }
