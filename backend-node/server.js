@@ -2,13 +2,31 @@ import express from "express"
 import mongoose from "mongoose"
 import cors from "cors"
 import argon2 from "argon2"
+import session from "express-session"
+import MongoStore from "connect-mongo"
+import "dotenv/config"
+
 const app = express();
 const PORT = 6969;
-
+var db = "mongodb://localhost:27017/proba-it";
 app.use(cors())
 app.use(express.json())
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+        mongoUrl: db,    }),
+    cookie:{
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false,
+        maxAge: 3600000
+}
+}
+))
 
-var db = "mongodb://localhost:27017/proba-it";
+
 
 mongoose.connect(db).then(async () =>{
     const info = await mongoose.connection.db
@@ -122,7 +140,19 @@ app.post("/user-login", async (req, res) =>{
     }
     const user_validate = await argon2.verify(User.password_hash, password);
     if(user_validate){
-        return res.status(200).send("Te ai logat cu succes!");
+        req.session.regenerate((error) => {
+            if (error){
+                return res.status(500).send("Sesiunea nu a putut fi inițializată");
+            }
+            req.session.userId = User._id.toString();
+        req.session.save((error => {
+            if(error){
+                 return res.status(500).send("Sesiunea nu a putut fi inițializată");
+            
+            }
+            return res.status(200).send("Te ai logat cu succes!");
+        }));
+    });
     }
     else{
         return res.status(401).send("Email sau parola incorecte.");
