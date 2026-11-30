@@ -2,8 +2,22 @@ import "./Navbar.css"
 import vlotITLogo from "../../assets/logo.png"
 import vlogCuvant from "../../assets/vlog_cuvant.png"
 import { Link , NavLink} from "react-router"
+import { useNavigate } from "react-router"
+import { useState } from "react"
+export default function Navbar({user, onLogout}) {
+    const navigate = useNavigate();
+    
+    const handleLogoutClick = async () => {
 
-export default function Navbar({user}) {
+        const success = await onLogout();
+        if (success){
+            navigate("/", {replace:true});
+        }
+        else{
+            alert("Delogarea a esuat. Incearca din nou");
+        }
+    };
+
     return (
         <div className="navbar-container">
             <div className="navbar-left">
@@ -23,7 +37,7 @@ export default function Navbar({user}) {
                 >  Profile 
                 </NavLink>
                 
-                 <button>Log out</button>
+                 <button onClick={handleLogoutClick}>Log out</button>
                 
                     </>
                 )

@@ -8,7 +8,7 @@ import testoasa from "../../assets/kilian.png"
 import fantome from "../../assets/fantome.png"
 import { useState } from "react"
 import { useNavigate } from "react-router"
-export default function SignInPage({user, onLogin}){
+export default function SignInPage({user, onLogin, onLogout}){
     async function  handleSubmit(e) {
     try{
     // Prevent the browser from reloading the page
@@ -57,7 +57,7 @@ export default function SignInPage({user, onLogin}){
 
     return(
         <div className = "signin-page">
-            <Navbar user={user} />
+            <Navbar user={user} onLogout={onLogout} />
             <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
             <img className="decor decor-testoasa" src = {testoasa}/>
             <img className="decor decor-fantome" src = {fantome}/>

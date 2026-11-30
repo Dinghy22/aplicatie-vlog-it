@@ -47,6 +47,31 @@ function App() {
     setAuthLoading(false);
   }
 },[])
+  async function hadleLogout(){
+    try{
+    const response = await fetch("http://localhost:6969/auth/logout",{
+      method: "POST",
+      credentials: "include",
+    }
+
+  )
+  if (response.status === 500){
+    return false;
+  }
+  if (response.status === 200 &&response.ok){
+    setUser(null);
+    return true;
+  }
+  if (!response.ok){
+    return false;
+
+  }
+}
+catch(error){
+  
+  return false;
+}
+  }
 
 
 
@@ -58,11 +83,11 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<LandingPage user={user} />} />
-      <Route path="/login" element={<SignInPage user={user} onLogin={CheckSession}/>} />
-      <Route path="/register" element={<SignUpPage user={user} />} />
+      <Route path="/" element={<LandingPage user={user} onLogout = {hadleLogout} />} />
+      <Route path="/login" element={<SignInPage user={user} onLogin={CheckSession} onLogout = {hadleLogout}/>} />
+      <Route path="/register" element={<SignUpPage user={user} onLogout = {hadleLogout} />} />
       <Route element= {<ProtectedRoute user={user} authLoading={authLoading} authError={authError}/>} >
-         <Route path="/home" element={<HomePage user={user} />} />
+         <Route path="/home" element={<HomePage user={user} onLogout = {hadleLogout} />} />
         </Route>
       
       

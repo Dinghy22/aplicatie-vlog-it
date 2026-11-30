@@ -12,7 +12,7 @@ import fantome from "../../assets/fantome.png"
 import { useState } from "react"
 
 
-export default function SignUpPage({user}){
+export default function SignUpPage({user, onLogout}){
 
     async function  handleSubmit(e) {
     try{
@@ -66,7 +66,7 @@ export default function SignUpPage({user}){
     const [messageType, setmessageType] = useState('');
     return(
     <div className = "register-page">
-        <Navbar user={user}/>
+        <Navbar user={user}onLogout={onLogout}/>
         <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
         <img className="decor decor-testoasa" src = {testoasa}/>
         <img className="decor decor-fantome" src = {fantome}/>
