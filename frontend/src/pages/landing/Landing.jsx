@@ -5,10 +5,10 @@ import testoasa from "../../assets/kilian.png"
 import fantome from "../../assets/fantome.png"
 import grup from "../../assets/grup.png"
 
-export default function HomePage(){
+export default function LandingPage({user}){
     return(
         <div className="home-page">
-            <Navbar />
+            <Navbar user={user}/>
             <section className="home-top">
                 <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
                 <img className="decor decor-testoasa" src = {testoasa}/>

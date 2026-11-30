@@ -3,7 +3,7 @@ import vlotITLogo from "../../assets/logo.png"
 import vlogCuvant from "../../assets/vlog_cuvant.png"
 import { Link , NavLink} from "react-router"
 
-export default function Navbar() {
+export default function Navbar({user}) {
     return (
         <div className="navbar-container">
             <div className="navbar-left">
@@ -13,6 +13,22 @@ export default function Navbar() {
             </div>
             <div className="navbar-right">
                 <button>Search</button>
+                {user ? (
+                    <>
+                       <NavLink 
+                    to="/profile" 
+                    className={({ isActive, isPending }) =>
+                        isPending ? "pending" : isActive ? "active" : "navbar-link"
+                    }
+                >  Profile 
+                </NavLink>
+                
+                 <button>Log out</button>
+                
+                    </>
+                )
+                :
+                <>
                 <NavLink 
                     to="/login" 
                     className={({ isActive, isPending }) =>
@@ -28,7 +44,15 @@ export default function Navbar() {
                      isPending ? "pending" : isActive ? "active" : "navbar-link"
   }
                 > Register 
-                </NavLink>   
+                </NavLink>                
+                </>
+                     
+                    
+                
+                
+                
+                }
+              
                     
             </div>
         </div>

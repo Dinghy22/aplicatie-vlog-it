@@ -12,7 +12,7 @@ import fantome from "../../assets/fantome.png"
 import { useState } from "react"
 
 
-export default function SignUpPage(){
+export default function SignUpPage({user}){
 
     async function  handleSubmit(e) {
     try{
@@ -52,14 +52,8 @@ export default function SignUpPage(){
    catch(error){
          setMessage("Nu am putut comunica cu serverul. Încearcă din nou.");
          setmessageType("error");
-
-
    }
 
-
-    
-   
-    
 
     }
     
@@ -72,7 +66,7 @@ export default function SignUpPage(){
     const [messageType, setmessageType] = useState('');
     return(
     <div className = "register-page">
-        <Navbar />
+        <Navbar user={user}/>
         <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
         <img className="decor decor-testoasa" src = {testoasa}/>
         <img className="decor decor-fantome" src = {fantome}/>

@@ -7,7 +7,8 @@ import telefonTrepied from "../../assets/telefon.png"
 import testoasa from "../../assets/kilian.png"
 import fantome from "../../assets/fantome.png"
 import { useState } from "react"
-export default function SignInPage(){
+import { useNavigate } from "react-router"
+export default function SignInPage({user, onLogin}){
     async function  handleSubmit(e) {
     try{
     // Prevent the browser from reloading the page
@@ -33,6 +34,13 @@ export default function SignInPage(){
         }
         setMessage(responseText);
         setmessageType("success");
+        if(await onLogin()){
+            navigate("/home", {replace: true});
+        }
+        else{
+            setMessage("Sesiunea nu a putut fi confirmata");
+            setmessageType("error");
+        }
     }
    catch(error){
          setMessage("Nu am putut comunica cu serverul. Încearcă din nou.");
@@ -45,11 +53,11 @@ export default function SignInPage(){
     const [password, setPassword] = useState("")
     const [message, setMessage] = useState('');
     const [messageType, setmessageType] = useState('');
-
+    const navigate = useNavigate();
 
     return(
         <div className = "signin-page">
-            <Navbar />
+            <Navbar user={user} />
             <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
             <img className="decor decor-testoasa" src = {testoasa}/>
             <img className="decor decor-fantome" src = {fantome}/>
