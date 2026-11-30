@@ -8,15 +8,52 @@ import testoasa from "../../assets/kilian.png"
 import fantome from "../../assets/fantome.png"
 import { useState } from "react"
 export default function SignInPage(){
+    async function  handleSubmit(e) {
+    try{
+    // Prevent the browser from reloading the page
+    e.preventDefault();
+    
+        const response = await fetch("http://localhost:6969/auth/login",{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                parola: password
+            }),
+            credentials: "include"
+        })
+        const responseText = await response.text();
+        console.log(responseText)
+        if (!response.ok) {
+            setMessage(responseText);
+            setmessageType("error");
+            return;
+        }
+        setMessage(responseText);
+        setmessageType("success");
+    }
+   catch(error){
+         setMessage("Nu am putut comunica cu serverul. Încearcă din nou.");
+         setmessageType("error");
+
+
+   }
+}
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [message, setMessage] = useState('');
+    const [messageType, setmessageType] = useState('');
+
+
     return(
         <div className = "signin-page">
             <Navbar />
             <img className="decor decor-telefon" src = {telefonTrepied} alt=""/>
             <img className="decor decor-testoasa" src = {testoasa}/>
             <img className="decor decor-fantome" src = {fantome}/>
-            <div className = "signin-container">
+            <form className = "signin-container" method="post" onSubmit={handleSubmit}>
                 <div className="title-wrapper">
                 <p>Bine ai venit, influencer IT!</p>
                 </div>
@@ -24,12 +61,13 @@ export default function SignInPage(){
                 <InputObraznic value ={email} type="email" text={'E-mail'} image={mailImage} setThing={setEmail}/>
                 <InputObraznic value ={password} type="password" text={'Password'} image={lockImage} setThing={setPassword}/>
             </div>
+             <p className = {"form-message "+ messageType}>{message}</p>
             <div className="button-wrapper">
-                <button>
+                <button type="submit">
                     Log In
                 </button>
             </div>
-        </div>
+        </form>
     </div>
     
 
@@ -37,4 +75,5 @@ export default function SignInPage(){
 
         
     )
+
 }

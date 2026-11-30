@@ -1,4 +1,4 @@
-import "./Home.css"
+import "./Landing.css"
 import Navbar from "../../components/navbar/Navbar"
 import telefonTrepied from "../../assets/telefon.png"
 import testoasa from "../../assets/kilian.png"
