@@ -14,18 +14,51 @@ import { useState } from "react"
 
 export default function SignUpPage(){
 
-    function handleSubmit(e) {
+    async function  handleSubmit(e) {
+    try{
     // Prevent the browser from reloading the page
     e.preventDefault();
+    if(rememberPassword.toString() === remenberConfirmPassword.toString()){
+        const response = await fetch("http://localhost:6969/auth/register",{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: remembername,
+                phone: rememberPhone,
+                email: rememberEmail,
+                parola: rememberPassword,
+            },
+            
+        )
+        })
+        const responseText = await response.text();
+        console.log(responseText)
+        if (!response.ok) {
+            setMessage(responseText);
+            setmessageType("error");
+            return;
+        }
+        setMessage(responseText);
+        setmessageType("success");
+    }
+    else {
+        setMessage("Parola și confirmarea parolei nu coincid!")
+        setmessageType("error");
+        return;
+    }
+   }
+   catch(error){
+         setMessage("Nu am putut comunica cu serverul. Încearcă din nou.");
+         setmessageType("error");
+
+
+   }
 
 
     
-    // Read the form data
-    const form = e.target;
-    const formData = new FormData(form);
-    
-    const formJson = Object.fromEntries(formData.entries());
-    console.log(formJson);
+   
     
 
     }
@@ -35,7 +68,8 @@ export default function SignUpPage(){
     const [rememberEmail, setRememberEmail] = useState('')
     const [rememberPassword, setRememberPassword] = useState('')
     const [remenberConfirmPassword, setRememberConfirmPassword] = useState('')
-
+    const [message, setMessage] = useState('');
+    const [messageType, setmessageType] = useState('');
     return(
     <div className = "register-page">
         <Navbar />
@@ -55,11 +89,9 @@ export default function SignUpPage(){
                 <InputObraznic value= {rememberPassword} type="password" text={'Password'} image={lockImage} setThing={setRememberPassword}/>
                 <InputObraznic value={remenberConfirmPassword} type="password" text={'Confirm password'} image={lockImage} setThing={setRememberConfirmPassword}/>
             </div>
+             <p className = {"form-message "+ messageType}>{message}</p>
             <div className="button-wrapper">
                 <button
-                onClick={()=>{
-                    console.log(remembername, ">>>>", rememberPhone, ">>>>", rememberEmail)
-                }}
                 type="submit"
                 >
                     Sign Up
@@ -67,6 +99,7 @@ export default function SignUpPage(){
                 
                 
             </div>
+           
             
         </form>
     </div>

@@ -9,7 +9,10 @@ import "dotenv/config"
 const app = express();
 const PORT = 6969;
 var db = "mongodb://localhost:27017/proba-it";
-app.use(cors())
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}))
 app.use(express.json())
 app.use(session({
     secret: process.env.SESSION_SECRET,
@@ -66,7 +69,7 @@ const userModel = new mongoose.model('users', userSchema);
 
 
 
-app.post("/user-register", async (req, res) =>{
+app.post("/auth/register", async (req, res) =>{
     try{
 
     
@@ -124,7 +127,7 @@ app.post("/user-register", async (req, res) =>{
 }
     }
 )
-app.post("/user-login", async (req, res) =>{
+app.post("/auth/login", async (req, res) =>{
 
     try{
     const password = req.body?.parola;
@@ -168,6 +171,54 @@ app.post("/user-login", async (req, res) =>{
     }
 }
 )
+app.get("/users/me", async (req,res) =>{
+    try{
+    const userId = req.session.userId;
+    if(!userId){
+        return res.status(401).send("eroare");
+    }
+    const User = await userModel.findById({_id: userId});
+    if(!User){
+        return res.status(401).send("eroare");
+    }
+    return res.status(200).json({
+        name : User.name,
+        email : User.email,
+        phone: User.phone,
+
+    })
+    }
+    catch(error){
+        return res.status(500).send("eroare");
+    }
+
+}) 
+app.post("/auth/logout", async (req,res) =>{
+     try{
+        req.session.destroy(error =>{
+            if (error){
+                return res.status(500).send("eroare la logout");
+            }
+        res.clearCookie("connect.sid", {
+            path: "/",
+            httpOnly: true,
+            sameSite: "lax",
+            secure: false
+        });   
+        return res.status(200).send("Te ai delogat cu succes!");        
+
+        })
+
+
+     }
+     catch(error){
+        if (error){
+            return res.status(500).send("eroare la logout");
+
+        }
+
+     }
+})
 
 
 app.listen(PORT, () =>{
