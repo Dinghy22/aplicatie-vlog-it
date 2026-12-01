@@ -9,7 +9,7 @@ export default function InputObraznic(props){
     }
     return(
     <div className="input-wrapper">
-        <img src={image} />
+        {image && <img src={image} alt="" />}
         <input type={type} value={value} placeholder={text} onChange={handleChange}></input>
     </div>
     )

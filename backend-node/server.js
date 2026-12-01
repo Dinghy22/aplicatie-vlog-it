@@ -40,7 +40,7 @@ mongoose.connect(db).then(async () =>{
 // }).catch((e) =>{
 //     console.log(e);
  })
-
+// schema pentru users
 const userSchema = new mongoose.Schema({
     name: 
     {
@@ -63,12 +63,35 @@ const userSchema = new mongoose.Schema({
 },
 
 })
-// model pt cautare de documente
+// schema pentru colectia vlogs
+const vlogSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+    },
+    description: {
+        type: String,
+        required: true
+    },
+    tags: {
+        type: [String],
+        required: true,
+        default: []
+    },
+    authorId: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: true
+    },
+    
+
+})
+// model pt cautare de documente in colectia users
 const userModel = new mongoose.model('users', userSchema);
 
+const vlogModel = new mongoose.model('vlogs', vlogSchema);
 
-
-
+// endpoint uri pentru colectia user
+// endpoint register
 app.post("/auth/register", async (req, res) =>{
     try{
 
@@ -127,6 +150,7 @@ app.post("/auth/register", async (req, res) =>{
 }
     }
 )
+// endpoint login
 app.post("/auth/login", async (req, res) =>{
 
     try{
@@ -171,6 +195,7 @@ app.post("/auth/login", async (req, res) =>{
     }
 }
 )
+// endpoint profil
 app.get("/users/me", async (req,res) =>{
     try{
     const userId = req.session.userId;
@@ -193,6 +218,7 @@ app.get("/users/me", async (req,res) =>{
     }
 
 }) 
+// endpoint logout
 app.post("/auth/logout", async (req,res) =>{
      try{
         req.session.destroy(error =>{
@@ -218,6 +244,76 @@ app.post("/auth/logout", async (req,res) =>{
         }
 
      }
+})
+// endpont uri pentru colectia vlogs
+// endpoint create vlog
+app.post("/vlogs/create", async (req,res) =>{
+try{
+    const userId = req.session.userId;
+
+if (!userId) {
+    return res.status(401).send("Trebuie să fii autentificat.");
+}
+const name = req.body?.name;
+const description = req.body?.description;
+const tags = req.body?.tags;
+
+
+
+if (typeof name !== "string" || name.trim() === "") {
+    return res.status(400).send("Numele este obligatoriu.");
+}
+if (typeof description !== "string" || description.trim() === "") {
+    return res.status(400).send("Descrierea este obligatoriu.");
+}
+if (
+    !Array.isArray(tags) ||
+    !tags.every(tag => typeof tag === "string" && tag.trim() !== "")
+) {
+    return res.status(400).send("Tagurile trebuie să fie o listă de texte ne-goale.");
+}
+if (new Set(tags).size !== tags.length) {
+    return res.status(400).send("Tagurile nu trebuie să se repete.");
+}
+
+await vlogModel.create({
+    name : name,
+    description: description,
+    tags : tags,
+    authorId : userId
+})
+return res.status(201).send("Postare efectuata cu succes!");
+}
+catch(error){
+    if (error.name === "ValidationError"){
+            return res.status(400).send("Datele introduse sunt invalide.");
+        }
+        return res.status(500).send("Postarea nu a putut fi efectuata");
+
+    }
+
+
+}
+)
+// endpoint preluare postari pentru pagina profl
+app.get("/users/me/vlogs", async (req,res) =>{
+    try{
+        const userId = req.session.userId;
+        if (!userId) {
+            return res.status(401).send("Trebuie să fii autentificat.");
+        }
+        const vlogs = await vlogModel.find({ authorId: userId });
+
+        return res.status(200).json(vlogs);
+
+    }
+    catch(error){
+        if(error){
+            return res.status(500).send("Nu s au putut incarca postarile.");
+        }
+        
+
+    }
 })
 
 

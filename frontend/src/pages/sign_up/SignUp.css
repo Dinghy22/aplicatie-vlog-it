@@ -72,7 +72,7 @@
     cursor: pointer;
 }
 
-.signup-container .form-message{
+.signup-container .form-message, .create-post-modal .form-message{
     text-align: center;
     width: 90%;
     margin: 12px auto 0;
