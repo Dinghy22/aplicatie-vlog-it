@@ -1,0 +1,117 @@
+.profile-page {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+}
+
+.profile-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 90%;
+  max-width: none;
+  margin: 0;
+  justify-content: left;
+  flex-direction: row;
+  /* Navbarul actual are 100px înălțime */
+  padding-top: 140px;
+  padding-bottom: 40px;
+  padding-inline: 24px;
+  gap: 32px;
+  align-items: flex-start;
+
+}
+
+.profile-card {
+
+    height: 500px;
+    width: 400px;
+    border: none;
+    border-radius: 20px;
+    flex-direction: column;
+    text-align: left;
+    background-color: #2B4ED6;
+    display: flex;
+    align-items: left;
+    justify-content: spa;
+    z-index: 1;
+    color: white;
+    font-family: Montserrat;
+    border: none;
+    font-size: 28px;
+    font-weight: 500;
+    padding-left: 20px;
+    
+  /* Fundalul, culoarea textului și colțurile cardului */
+
+  /* Padding pentru distanța dintre conținut și margini */
+}
+
+.profile-vlogs {
+  /* Distanța față de cardul cu date personale */
+    height: auto;
+    min-height: 300px;
+    width: 1500px;
+    border: none;
+    border-radius: 20px;
+    flex-direction: column;
+    text-align: left;
+    background-color: #2B4ED6;
+    display: flex;
+    align-items: left;
+    justify-content: spa;
+    z-index: 1;
+    color: white;
+    font-family: Montserrat;
+    border: none;
+    font-size: 28px;
+    font-weight: 500;
+
+  /* Aranjarea listei o adăugăm când avem postări */
+}
+.decor-profile {
+  margin-top: 105px;
+  inset: 0; 
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.profile-vlogs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.profile-vlogs-title{
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+}
+
+.profile-vlogs-title h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  text-align: center;
+}
+
+.profile-create-post {
+  flex-shrink: 0;
+  padding: 8px 32px;
+  border: none;
+  border-radius: 12px;
+  background-color: #4a4a4a;
+  color: white;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}

@@ -6,7 +6,7 @@ import  SignInPage  from './pages/sign_in/SignIn.jsx'
 import LandingPage from './pages/landing/Landing.jsx'
 import HomePage from './pages/home/Home.jsx'
 import ProtectedRoute from '../ProtectedRoute.jsx'
-
+import ProfilePage from './pages/profile/Profile.jsx'
 
 function App() {
   const [user,setUser] = useState(null);
@@ -88,7 +88,9 @@ catch(error){
       <Route path="/register" element={<SignUpPage user={user} onLogout = {hadleLogout} />} />
       <Route element= {<ProtectedRoute user={user} authLoading={authLoading} authError={authError}/>} >
          <Route path="/home" element={<HomePage user={user} onLogout = {hadleLogout} />} />
-        </Route>
+         <Route path="/profile" element={<ProfilePage user={user} onLogout={hadleLogout} />} />
+         </Route>
+         
       
       
 </Routes>

@@ -36,10 +36,10 @@ mongoose.connect(db).then(async () =>{
     .listCollections({ name: "users" })
     .next();
 
-console.dir(info?.options, { depth: null });
-}).catch((e) =>{
-    console.log(e);
-})
+// console.dir(info?.options, { depth: null });
+// }).catch((e) =>{
+//     console.log(e);
+ })
 
 const userSchema = new mongoose.Schema({
     name: 
