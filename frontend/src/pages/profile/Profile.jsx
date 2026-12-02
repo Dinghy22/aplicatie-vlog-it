@@ -1,8 +1,9 @@
 import "./Profile.css";
 import Navbar from "../../components/navbar/Navbar.jsx";
 import grup2 from "../../assets/grup2.png";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import InputObraznic from "../../components/input/input.jsx";
+import LoadVlogs from "../../components/vlogs/LoadVlogs.jsx";
 export default function ProfilePage({ user, onLogout }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -11,6 +12,9 @@ export default function ProfilePage({ user, onLogout }) {
   const [message, setMessage] = useState("");
   const [messageType, setmessageType] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [vlogs, setVlogs] = useState([]);
+  const [vlogsLoading, setVlogsLoading] = useState(true);
+  const [vlogsError, setVlogsError] = useState("");
 
   async function handleCreatePost(e) {
     e.preventDefault();
@@ -49,6 +53,9 @@ export default function ProfilePage({ user, onLogout }) {
 
       setMessage(responseText);
       setmessageType("success");
+
+      await loadVlogs();
+
     } catch {
       setMessage("Nu am putut comunica cu serverul. Încearcă din nou.");
       setmessageType("error");
@@ -56,6 +63,46 @@ export default function ProfilePage({ user, onLogout }) {
       setIsSubmitting(false);
     }
   }
+  const loadVlogs = useCallback(async () =>{
+    
+  setVlogsLoading(true);
+  setVlogsError("");
+
+  try {
+    const response = await fetch(
+      "http://localhost:6969/users/me/vlogs",
+      {
+        method: "GET",
+        credentials: "include"
+      }
+    );
+
+    if (!response.ok) {
+      const responseText = await response.text();
+
+      setVlogsError(responseText);
+      setVlogs([]);
+      return;
+    }
+
+    const responseData = await response.json();
+    setVlogs(responseData);
+  }
+  catch (error) {
+    setVlogsError(
+      "Nu am putut încărca postările. Încearcă din nou."
+    );
+    setVlogs([]);
+  }
+  finally {
+    setVlogsLoading(false);
+  }
+
+  }, []);
+  
+  useEffect(() => {
+  loadVlogs();
+}, [loadVlogs]);
 
   return (
     <div className="profile-page">
@@ -85,7 +132,13 @@ export default function ProfilePage({ user, onLogout }) {
           </div>
           
 
-          {/* Aici vom adăuga lista postărilor */}
+          {vlogsLoading ? (
+            <p className="vlogs-empty">Se încarcă postările…</p>
+          ) : vlogsError ? (
+            <p className="vlogs-empty" role="alert">{vlogsError}</p>
+          ) : (
+            <LoadVlogs vlogs={vlogs} emptyMessage="Nu ai încă postări." />
+          )}
 
         </section>
       </main>
