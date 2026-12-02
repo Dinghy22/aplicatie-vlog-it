@@ -4,6 +4,11 @@ import cors from "cors"
 import argon2 from "argon2"
 import session from "express-session"
 import MongoStore from "connect-mongo"
+import multer from "multer"
+import { randomUUID } from "node:crypto"
+import { mkdirSync } from "node:fs"
+import { unlink } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
 import "dotenv/config"
 
 const app = express();
@@ -28,6 +33,74 @@ app.use(session({
 }
 }
 ))
+
+// Videoclipurile sunt salvate pe disc; MongoDB pastreaza doar adresa lor.
+const videoDirectory = fileURLToPath(new URL("./uploads/videos/", import.meta.url));
+mkdirSync(videoDirectory, { recursive: true });
+
+const videoExtensions = new Map([
+    ["video/mp4", ".mp4"],
+    ["video/webm", ".webm"]
+]);
+
+const uploadVideo = multer({
+    storage: multer.diskStorage({
+        destination: videoDirectory,
+        filename: (req, file, callback) => {
+            callback(null, randomUUID() + videoExtensions.get(file.mimetype));
+        }
+    }),
+    limits: {
+        fileSize: 50 * 1024 * 1024,
+        files: 1
+    },
+    fileFilter: (req, file, callback) => {
+        if (!videoExtensions.has(file.mimetype)) {
+            const error = new Error("Sunt acceptate doar videoclipuri MP4 sau WebM.");
+            error.code = "UNSUPPORTED_VIDEO_TYPE";
+            return callback(error);
+        }
+        callback(null, true);
+    }
+});
+
+function requireAuth(req, res, next) {
+    if (!req.session.userId) {
+        return res.status(401).send("Trebuie să fii autentificat.");
+    }
+    next();
+}
+
+function receiveVideo(req, res, next) {
+    uploadVideo.single("video")(req, res, error => {
+        if (!error) return next();
+
+        if (error.code === "LIMIT_FILE_SIZE") {
+            return res.status(413).send("Videoclipul poate avea maximum 50 MB.");
+        }
+        if (error.code === "UNSUPPORTED_VIDEO_TYPE") {
+            return res.status(415).send(error.message);
+        }
+        if (error instanceof multer.MulterError) {
+            return res.status(400).send("Trimite un singur videoclip în câmpul video și verifică datele formularului.");
+        }
+        return res.status(500).send("Videoclipul nu a putut fi încărcat.");
+    });
+}
+
+async function removeUploadedVideo(file) {
+    if (!file) return;
+    try {
+        await unlink(file.path);
+    } catch (error) {
+        if (error.code !== "ENOENT") {
+            console.error("Fișierul unei postări nesalvate nu a putut fi șters.");
+        }
+    }
+}
+
+// Ruta publica permite redarea videoclipurilor si pe viitoarea pagina Search.
+app.use("/media/videos", express.static(videoDirectory));
 
 
 
@@ -81,6 +154,9 @@ const vlogSchema = new mongoose.Schema({
     authorId: {
         type: mongoose.Schema.Types.ObjectId,
         required: true
+    },
+    videoUrl: {
+        type: String
     },
     
 
@@ -247,54 +323,62 @@ app.post("/auth/logout", async (req,res) =>{
 })
 // endpont uri pentru colectia vlogs
 // endpoint create vlog
-app.post("/vlogs/create", async (req,res) =>{
-try{
-    const userId = req.session.userId;
+app.post("/vlogs/create", requireAuth, receiveVideo, async (req, res) => {
+    let postCreated = false;
+    try {
+        const userId = req.session.userId;
+        const name = req.body?.name;
+        const description = req.body?.description;
+        let tags = req.body?.tags;
 
-if (!userId) {
-    return res.status(401).send("Trebuie să fii autentificat.");
-}
-const name = req.body?.name;
-const description = req.body?.description;
-const tags = req.body?.tags;
+        // FormData trimite tags ca text JSON. Cererile JSON existente raman acceptate.
+        if (req.is("multipart/form-data")) {
+            try {
+                tags = JSON.parse(tags);
+            } catch {
+                return res.status(400).send("Lista de taguri este invalidă.");
+            }
+        }
 
+        if (typeof name !== "string" || name.trim() === "") {
+            return res.status(400).send("Numele este obligatoriu.");
+        }
+        if (typeof description !== "string" || description.trim() === "") {
+            return res.status(400).send("Descrierea este obligatorie.");
+        }
+        if (
+            !Array.isArray(tags) ||
+            !tags.every(tag => typeof tag === "string" && tag.trim() !== "")
+        ) {
+            return res.status(400).send("Tagurile trebuie să fie o listă de texte ne-goale.");
+        }
 
+        const cleanTags = tags.map(tag => tag.trim());
+        if (new Set(cleanTags).size !== cleanTags.length) {
+            return res.status(400).send("Tagurile nu trebuie să se repete.");
+        }
 
-if (typeof name !== "string" || name.trim() === "") {
-    return res.status(400).send("Numele este obligatoriu.");
-}
-if (typeof description !== "string" || description.trim() === "") {
-    return res.status(400).send("Descrierea este obligatoriu.");
-}
-if (
-    !Array.isArray(tags) ||
-    !tags.every(tag => typeof tag === "string" && tag.trim() !== "")
-) {
-    return res.status(400).send("Tagurile trebuie să fie o listă de texte ne-goale.");
-}
-if (new Set(tags).size !== tags.length) {
-    return res.status(400).send("Tagurile nu trebuie să se repete.");
-}
-
-await vlogModel.create({
-    name : name,
-    description: description,
-    tags : tags,
-    authorId : userId
-})
-return res.status(201).send("Postare efectuata cu succes!");
-}
-catch(error){
-    if (error.name === "ValidationError"){
+        await vlogModel.create({
+            name: name.trim(),
+            description: description.trim(),
+            tags: cleanTags,
+            authorId: userId,
+            videoUrl: req.file ? `/media/videos/${req.file.filename}` : undefined
+        });
+        postCreated = true;
+        return res.status(201).send("Postare efectuata cu succes!");
+    } catch (error) {
+        if (error.name === "ValidationError" || error.code === 121) {
             return res.status(400).send("Datele introduse sunt invalide.");
         }
-        return res.status(500).send("Postarea nu a putut fi efectuata");
-
+        return res.status(500).send("Postarea nu a putut fi efectuată.");
+    } finally {
+        // Un upload respins nu trebuie sa lase un fisier fara postare in baza de date.
+        if (!postCreated) {
+            await removeUploadedVideo(req.file);
+        }
     }
-
-
-}
-)
+});
 // endpoint preluare postari pentru pagina profl
 app.get("/users/me/vlogs", async (req,res) =>{
     try{
