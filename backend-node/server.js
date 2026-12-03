@@ -158,6 +158,10 @@ const vlogSchema = new mongoose.Schema({
     videoUrl: {
         type: String
     },
+    likedBy: {
+    type: [mongoose.Schema.Types.ObjectId],
+    default: []
+}
     
 
 })
@@ -399,6 +403,87 @@ app.get("/users/me/vlogs", async (req,res) =>{
 
     }
 })
+
+app.put("/vlogs/:id/like", requireAuth, async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const vlogId = req.params.id;
+
+        // Verifica formatul ID-ului postarii.
+        if(!mongoose.isObjectIdOrHexString(vlogId)){
+            return res.status(400).send("Nu s a putut verifica id ul postarii.");
+        }
+        const daLike = await vlogModel.findByIdAndUpdate(
+            vlogId,
+            {
+            $addToSet: {
+                likedBy: userId
+            },
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+            }
+        
+        );
+        if (daLike){
+            let likesCount = daLike.likedBy.length;
+            return res.status(200).json({
+                likesCount: likesCount,
+                isLiked: true
+            });
+
+        }
+        else {
+            return res.status(404).send("Postarea nu exista.");
+        }
+    }
+    catch (error) {
+        return res.status(500).send("Like-ul nu a putut fi salvat.");
+    }
+});
+
+app.delete("/vlogs/:id/like", requireAuth, async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const vlogId = req.params.id;
+
+        // Verifica formatul ID-ului postarii.
+        if(!mongoose.isObjectIdOrHexString(vlogId)){
+            return res.status(400).send("Nu s a putut verifica id ul postarii.");
+        }
+        const daLike = await vlogModel.findByIdAndUpdate(
+            vlogId,
+            {
+            $pull: {
+                likedBy: userId
+            },
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+            }
+        
+        );
+        if (daLike){
+            let likesCount = daLike.likedBy.length;
+            return res.status(200).json({
+                likesCount: likesCount,
+                isLiked: false
+            });
+
+        }
+        else {
+            return res.status(404).send("Postarea nu exista.");
+        }
+    }
+    catch (error) {
+        return res.status(500).send("Like-ul nu a putut fi eliminat.");
+    }
+});
+
+
+
 
 
 app.listen(PORT, () =>{
