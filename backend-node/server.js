@@ -383,6 +383,7 @@ app.post("/vlogs/create", requireAuth, receiveVideo, async (req, res) => {
         }
     }
 });
+// endpoint uri pentru logica cu like uri
 // endpoint preluare postari pentru pagina profl
 app.get("/users/me/vlogs", async (req,res) =>{
     try{
@@ -391,8 +392,36 @@ app.get("/users/me/vlogs", async (req,res) =>{
             return res.status(401).send("Trebuie să fii autentificat.");
         }
         const vlogs = await vlogModel.find({ authorId: userId });
+        
+        const responseVlogs = [];
 
-        return res.status(200).json(vlogs);
+        for (const vlog of vlogs) {
+            const likedBy = vlog.likedBy ?? [];
+
+            const likesCount = likedBy.length;
+
+            const isLiked = Boolean(userId) &&
+            likedBy.some(id => id.toString() === userId);
+
+            const postareRaspuns = {
+                _id: vlog._id,
+                name: vlog.name,
+                description: vlog.description,
+                tags: vlog.tags,
+                authorId: vlog.authorId,
+                videoUrl: vlog.videoUrl,
+                isLiked : isLiked,
+                likesCount: likesCount
+
+                
+            };
+
+    
+        responseVlogs.push(postareRaspuns);
+}
+
+
+        return res.status(200).json(responseVlogs);
 
     }
     catch(error){
@@ -403,7 +432,7 @@ app.get("/users/me/vlogs", async (req,res) =>{
 
     }
 })
-
+// endpoint pentru a da like de catre un utilizator logat
 app.put("/vlogs/:id/like", requireAuth, async (req, res) => {
     try {
         const userId = req.session.userId;
@@ -442,7 +471,7 @@ app.put("/vlogs/:id/like", requireAuth, async (req, res) => {
         return res.status(500).send("Like-ul nu a putut fi salvat.");
     }
 });
-
+// enpoint stergere like dat de un anume utilizator logat
 app.delete("/vlogs/:id/like", requireAuth, async (req, res) => {
     try {
         const userId = req.session.userId;
@@ -482,6 +511,47 @@ app.delete("/vlogs/:id/like", requireAuth, async (req, res) => {
     }
 });
 
+// endpoint extragere postari din colectia mongodb pentru a fi afisate pe pagina de search
+app.get("/vlogs", async (req,res) => {
+    try{
+    const userId = req.session.userId;
+
+    const vlogs = await vlogModel.find();
+
+    const responseVlogs = [];
+
+for (const vlog of vlogs) {
+    const likedBy = vlog.likedBy ?? [];
+
+    const likesCount = likedBy.length;
+
+    const isLiked = Boolean(userId) &&
+    likedBy.some(id => id.toString() === userId);
+
+    const postareRaspuns = {
+        _id: vlog._id,
+        name: vlog.name,
+        description: vlog.description,
+        tags: vlog.tags,
+        authorId: vlog.authorId,
+        videoUrl: vlog.videoUrl,
+        isLiked : isLiked,
+        likesCount: likesCount
+
+        
+    };
+
+    
+    responseVlogs.push(postareRaspuns);
+}
+
+return res.status(200).json(responseVlogs);
+    }
+    catch(error){
+        return res.status(500).send("Postările nu au putut fi încărcate.");
+    }
+
+})
 
 
 
