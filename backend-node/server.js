@@ -511,50 +511,144 @@ app.delete("/vlogs/:id/like", requireAuth, async (req, res) => {
     }
 });
 
-// endpoint extragere postari din colectia mongodb pentru a fi afisate pe pagina de search
-app.get("/vlogs", async (req,res) => {
-    try{
-    const userId = req.session.userId;
+// Endpoint public pentru listarea și filtrarea postărilor după taguri
+app.get("/vlogs", async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const receivedTags = req.query.tags;
 
-    const vlogs = await vlogModel.find();
+        let selectedTags = [];
 
-    const responseVlogs = [];
+        if (receivedTags !== undefined) {
+            selectedTags = Array.isArray(receivedTags)
+                ? receivedTags
+                : [receivedTags];
 
-for (const vlog of vlogs) {
-    const likedBy = vlog.likedBy ?? [];
+            if (!selectedTags.every(tag =>
+                typeof tag === "string" && tag.trim() !== ""
+            )) {
+                return res.status(400).send(
+                    "Tagurile trebuie să fie stringuri care nu sunt goale."
+                );
+            }
 
-    const likesCount = likedBy.length;
+            selectedTags = selectedTags.map(tag => tag.trim());
+        }
 
-    const isLiked = Boolean(userId) &&
-    likedBy.some(id => id.toString() === userId);
+        let filtru = {};
 
-    const postareRaspuns = {
-        _id: vlog._id,
-        name: vlog.name,
-        description: vlog.description,
-        tags: vlog.tags,
-        authorId: vlog.authorId,
-        videoUrl: vlog.videoUrl,
-        isLiked : isLiked,
-        likesCount: likesCount
+        if (selectedTags.length > 0) {
+            filtru = {
+                tags: {
+                    $in: selectedTags
+                }
+            };
+        }
 
-        
-    };
+        const vlogs = await vlogModel.find(filtru);
+        const responseVlogs = [];
 
-    
-    responseVlogs.push(postareRaspuns);
-}
+        for (const vlog of vlogs) {
+            const likedBy = vlog.likedBy ?? [];
 
-return res.status(200).json(responseVlogs);
+            const likesCount = likedBy.length;
+
+            const isLiked = Boolean(userId) &&
+                likedBy.some(id => id.toString() === userId);
+
+            const postareRaspuns = {
+                _id: vlog._id,
+                name: vlog.name,
+                description: vlog.description,
+                tags: vlog.tags,
+                authorId: vlog.authorId,
+                videoUrl: vlog.videoUrl,
+                isLiked: isLiked,
+                likesCount: likesCount
+            };
+
+            responseVlogs.push(postareRaspuns);
+        }
+
+        return res.status(200).json(responseVlogs);
     }
-    catch(error){
+    catch (error) {
         return res.status(500).send("Postările nu au putut fi încărcate.");
     }
-
-})
-
+});
 
 
+
+
+// Endpoint public pentru taguri unice și căutare după nume
+app.get("/tags", async (req, res) => {
+    try {
+        const search = req.query.q;
+
+        if (search !== undefined && typeof search !== "string") {
+            return res.status(400).send("Textul căutat trebuie să fie un string.");
+        }
+
+        const tags = await vlogModel.distinct("tags");
+        const searchText = (search ?? "").trim().toLowerCase();
+
+        let responseTags = tags;
+
+        if (searchText !== "") {
+            responseTags = tags.filter(tag =>
+                tag.toLowerCase().includes(searchText)
+            );
+        }
+
+        return res.status(200).json(responseTags);
+    }
+    catch (error) {
+        return res.status(500).send("Tagurile nu au putut fi încărcate.");
+    }
+});
+
+// Endpoint public pentru primele 3 postări după numărul de like-uri
+app.get("/vlogs/top", async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const vlogs = await vlogModel.find();
+
+        const responseVlogs = [];
+
+        for (const vlog of vlogs) {
+            const likedBy = vlog.likedBy ?? [];
+
+            const likesCount = likedBy.length;
+
+            const isLiked = Boolean(userId) &&
+                likedBy.some(id => id.toString() === userId);
+
+            const postareRaspuns = {
+                _id: vlog._id,
+                name: vlog.name,
+                description: vlog.description,
+                tags: vlog.tags,
+                authorId: vlog.authorId,
+                videoUrl: vlog.videoUrl,
+                isLiked: isLiked,
+                likesCount: likesCount
+            };
+
+            responseVlogs.push(postareRaspuns);
+        }
+
+        responseVlogs.sort((a, b) => b.likesCount - a.likesCount);
+
+        const topVlogs = responseVlogs.slice(0, 3);
+
+        return res.status(200).json(topVlogs);
+    }
+    catch (error) {
+        return res.status(500).send(
+            "Clasamentul postărilor nu a putut fi încărcat."
+        );
+    }
+});
 
 app.listen(PORT, () =>{
     console.log("backend activ...");
