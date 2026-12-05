@@ -103,6 +103,7 @@ catch(error){
               vlogs={vlogs}
               emptyMessage="Nu există încă postări."
               canLike={Boolean(user)}
+              showTags={true}
               onLike={handleLike}
             />
           )}

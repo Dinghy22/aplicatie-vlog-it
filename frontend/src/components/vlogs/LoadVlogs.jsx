@@ -6,6 +6,7 @@ export default function LoadVlogs({
   vlogs = [],
   emptyMessage = "Nu există postări.",
   canLike = false,
+  showTags = false,
   onLike
 }) {
   const [selectedVlog, setSelectedVlog] = useState(null);
@@ -42,6 +43,7 @@ export default function LoadVlogs({
               onClick={() => setSelectedVlog(vlog)}
               command="show-modal"
               commandfor={dialogId}
+              aria-label={`Deschide postarea: ${vlog.name}`}
             >
               <span className="vlog-card-thumbnail">
                 {vlog.videoUrl && (
@@ -59,21 +61,41 @@ export default function LoadVlogs({
                   <path d="M10 5 26 16 10 27Z" stroke="currentColor" strokeWidth="1.5" />
                 </svg>
               </span>
-              <span className="vlog-card-name">{vlog.name}</span>
             </button>
 
-            <button
-              type="button"
-              className={"vlog-like" + (vlog.isLiked ? " is-liked" : "")}
-              disabled={!canLike || typeof onLike !== "function"}
-              aria-pressed={Boolean(vlog.isLiked)}
-              aria-label={`${vlog.isLiked ? "Retrage like-ul" : "Dă like"}: ${vlog.name}`}
-              title={!canLike ? "Like-urile sunt disponibile pe Search pentru utilizatorii autentificați." : undefined}
-              onClick={() => onLike?.(vlog)}
-            >
-              <img src={likedImage} alt="" />
-              <span>{vlog.likesCount ?? 0}</span>
-            </button>
+            <div className="vlog-card-heading">
+              <button
+                type="button"
+                className="vlog-title-open"
+                onClick={() => setSelectedVlog(vlog)}
+                command="show-modal"
+                commandfor={dialogId}
+              >
+                <span className="vlog-card-name">{vlog.name}</span>
+              </button>
+
+              <button
+                type="button"
+                className={"vlog-like" + (vlog.isLiked ? " is-liked" : "")}
+                disabled={!canLike || typeof onLike !== "function"}
+                aria-pressed={Boolean(vlog.isLiked)}
+                aria-label={`${vlog.isLiked ? "Retrage like-ul" : "Dă like"}: ${vlog.name}`}
+                title={!canLike ? "Like-urile sunt disponibile pe Search pentru utilizatorii autentificați." : undefined}
+                onClick={() => onLike?.(vlog)}
+              >
+                <img src={likedImage} alt="" />
+                <span>{vlog.likesCount ?? 0}</span>
+              </button>
+            </div>
+
+            {showTags && vlog.tags?.length > 0 && (
+              <div className="vlog-tags-row">
+                <span>Tags:</span>
+                <ul className="vlog-tags" aria-label="Tagurile postării">
+                  {vlog.tags.map(tag => <li key={tag}>{tag}</li>)}
+                </ul>
+              </div>
+            )}
           </article>
         ))}
       </div>
@@ -95,7 +117,7 @@ export default function LoadVlogs({
         </button>
 
         {selectedVlog && (
-          <div className={"vlog-details-content" + (selectedVlog.videoUrl ? " vlog-details-with-video" : "")}>
+          <div className="vlog-details-content">
             {selectedVlog.videoUrl && (
               <video
                 className="vlog-details-video"
@@ -106,14 +128,23 @@ export default function LoadVlogs({
             )}
 
             <section className="vlog-details-text">
-              <h2 id={titleId}>{selectedVlog.name}</h2>
-              <p className="vlog-details-description">{selectedVlog.description}</p>
+              <div className="vlog-details-heading">
+                <h2 id={titleId}>{selectedVlog.name}</h2>
+                <div className="vlog-details-likes" aria-label={`${selectedVlog.likesCount ?? 0} like-uri`}>
+                  <img src={likedImage} alt="" />
+                  <span>{selectedVlog.likesCount ?? 0}</span>
+                </div>
+              </div>
 
               {selectedVlog.tags?.length > 0 && (
-                <ul className="vlog-details-tags" aria-label="Tagurile postării">
-                  {selectedVlog.tags.map(tag => <li key={tag}>{tag}</li>)}
-                </ul>
+                <div className="vlog-tags-row">
+                  <span>Tags:</span>
+                  <ul className="vlog-tags" aria-label="Tagurile postării">
+                    {selectedVlog.tags.map(tag => <li key={tag}>{tag}</li>)}
+                  </ul>
+                </div>
               )}
+              <p className="vlog-details-description">{selectedVlog.description}</p>
             </section>
           </div>
         )}
