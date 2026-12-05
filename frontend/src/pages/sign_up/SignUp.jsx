@@ -19,7 +19,7 @@ export default function SignUpPage({user, onLogout}){
     // Prevent the browser from reloading the page
     e.preventDefault();
     if(rememberPassword.toString() === remenberConfirmPassword.toString()){
-        const response = await fetch("http://localhost:6969/auth/register",{
+        const response = await fetch("/api/auth/register",{
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

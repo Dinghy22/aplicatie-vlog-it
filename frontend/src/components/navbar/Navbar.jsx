@@ -26,7 +26,12 @@ export default function Navbar({user, onLogout}) {
                 
             </div>
             <div className="navbar-right">
-                <button>Search</button>
+                <NavLink
+                    to="/search"
+                    className={({ isActive, isPending }) =>
+                        isPending ? "pending" : isActive ? "active" : "navbar-link"
+                    }
+                >Search</NavLink>
                 {user ? (
                     <>
                        <NavLink 

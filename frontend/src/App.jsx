@@ -7,6 +7,7 @@ import LandingPage from './pages/landing/Landing.jsx'
 import HomePage from './pages/home/Home.jsx'
 import ProtectedRoute from '../ProtectedRoute.jsx'
 import ProfilePage from './pages/profile/Profile.jsx'
+import SearchPage from './pages/search/Search.jsx'
 
 function App() {
   const [user,setUser] = useState(null);
@@ -17,7 +18,7 @@ function App() {
      setAuthLoading(true);
     setAuthError('');
     try{
-    const response = await fetch("http://localhost:6969/users/me", {
+    const response = await fetch("/api/users/me", {
       method: "GET",
       credentials: "include",
   })
@@ -49,7 +50,7 @@ function App() {
 },[])
   async function hadleLogout(){
     try{
-    const response = await fetch("http://localhost:6969/auth/logout",{
+    const response = await fetch("/api/auth/logout",{
       method: "POST",
       credentials: "include",
     }
@@ -86,6 +87,7 @@ catch(error){
       <Route path="/" element={<LandingPage user={user} onLogout = {hadleLogout} />} />
       <Route path="/login" element={<SignInPage user={user} onLogin={CheckSession} onLogout = {hadleLogout}/>} />
       <Route path="/register" element={<SignUpPage user={user} onLogout = {hadleLogout} />} />
+      <Route path="/search" element={<SearchPage user={user} onLogout={hadleLogout} />} />
       <Route element= {<ProtectedRoute user={user} authLoading={authLoading} authError={authError}/>} >
          <Route path="/home" element={<HomePage user={user} onLogout = {hadleLogout} />} />
          <Route path="/profile" element={<ProfilePage user={user} onLogout={hadleLogout} />} />

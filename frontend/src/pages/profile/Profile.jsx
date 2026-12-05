@@ -39,7 +39,7 @@ export default function ProfilePage({ user, onLogout }) {
         formData.append("video", videoFile);
       }
 
-      const response = await fetch("http://localhost:6969/vlogs/create", {
+      const response = await fetch("/api/vlogs/create", {
         method: "POST",
         credentials: "include",
         body: formData
@@ -70,7 +70,7 @@ export default function ProfilePage({ user, onLogout }) {
 
   try {
     const response = await fetch(
-      "http://localhost:6969/users/me/vlogs",
+      "/api/users/me/vlogs",
       {
         method: "GET",
         credentials: "include"
@@ -137,7 +137,7 @@ export default function ProfilePage({ user, onLogout }) {
           ) : vlogsError ? (
             <p className="vlogs-empty" role="alert">{vlogsError}</p>
           ) : (
-            <LoadVlogs vlogs={vlogs} emptyMessage="Nu ai încă postări." />
+             <LoadVlogs vlogs={vlogs} emptyMessage="Nu ai încă postări." canLike={false} />
           )}
 
         </section>

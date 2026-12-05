@@ -1,7 +1,13 @@
 import "./LoadVlogs.css";
 import { useId, useState } from "react";
+import likedImage from "../../assets/testoasa_mbappe.png";
 
-export default function LoadVlogs({ vlogs = [], emptyMessage = "Nu există postări." }) {
+export default function LoadVlogs({
+  vlogs = [],
+  emptyMessage = "Nu există postări.",
+  canLike = false,
+  onLike
+}) {
   const [selectedVlog, setSelectedVlog] = useState(null);
   const dialogId = useId();
   const titleId = dialogId + "-title";
@@ -29,32 +35,46 @@ export default function LoadVlogs({ vlogs = [], emptyMessage = "Nu există post�
     <>
       <div className="vlogs-grid">
         {vlogs.map(vlog => (
-          <button
-            key={vlog._id}
-            type="button"
-            className="vlog-card"
-            onClick={() => setSelectedVlog(vlog)}
-            command="show-modal"
-            commandfor={dialogId}
-          >
-            <span className="vlog-card-thumbnail">
-              {vlog.videoUrl && (
-                <video
-                  className="vlog-card-preview"
-                  src={`http://localhost:6969${vlog.videoUrl}`}
-                  preload="metadata"
-                  muted
-                  playsInline
-                  aria-hidden="true"
-                  onLoadedMetadata={handleThumbnailLoaded}
-                />
-              )}
-              <svg className="vlog-card-play" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <path d="M10 5 26 16 10 27Z" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </span>
-            <span className="vlog-card-name">{vlog.name}</span>
-          </button>
+          <article key={vlog._id} className="vlog-card">
+            <button
+              type="button"
+              className="vlog-open"
+              onClick={() => setSelectedVlog(vlog)}
+              command="show-modal"
+              commandfor={dialogId}
+            >
+              <span className="vlog-card-thumbnail">
+                {vlog.videoUrl && (
+                  <video
+                    className="vlog-card-preview"
+                    src={vlog.videoUrl}
+                    preload="metadata"
+                    muted
+                    playsInline
+                    aria-hidden="true"
+                    onLoadedMetadata={handleThumbnailLoaded}
+                  />
+                )}
+                <svg className="vlog-card-play" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <path d="M10 5 26 16 10 27Z" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </span>
+              <span className="vlog-card-name">{vlog.name}</span>
+            </button>
+
+            <button
+              type="button"
+              className={"vlog-like" + (vlog.isLiked ? " is-liked" : "")}
+              disabled={!canLike || typeof onLike !== "function"}
+              aria-pressed={Boolean(vlog.isLiked)}
+              aria-label={`${vlog.isLiked ? "Retrage like-ul" : "Dă like"}: ${vlog.name}`}
+              title={!canLike ? "Like-urile sunt disponibile pe Search pentru utilizatorii autentificați." : undefined}
+              onClick={() => onLike?.(vlog)}
+            >
+              <img src={likedImage} alt="" />
+              <span>{vlog.likesCount ?? 0}</span>
+            </button>
+          </article>
         ))}
       </div>
 
@@ -81,7 +101,7 @@ export default function LoadVlogs({ vlogs = [], emptyMessage = "Nu există post�
                 className="vlog-details-video"
                 controls
                 preload="metadata"
-                src={`http://localhost:6969${selectedVlog.videoUrl}`}
+                src={selectedVlog.videoUrl}
               />
             )}
 
