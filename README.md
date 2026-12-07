@@ -23,7 +23,7 @@ backend-node/
 README.md
 ```
 
-Backendul folosit de aplicația actuală este cel din `backend-node`. Nu este necesară pornirea unui backend Python.
+
 
 ## Rulare locală
 
