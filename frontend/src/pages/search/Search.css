@@ -23,13 +23,14 @@
   width: 100%;
   padding: 140px 24px 40px;
   display: grid;
-  /* A doua coloana ramane disponibila pentru viitoarea sectiune Top 3. */
+  /* Lista principală și clasamentul sunt afișate unul lângă celălalt. */
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 32px;
   align-items: start;
 }
 
-.search-vlogs {
+.search-vlogs,
+.search-top {
   min-width: 0;
   min-height: 300px;
   height: auto;
@@ -39,12 +40,18 @@
   font-family: Montserrat, sans-serif;
 }
 
-.search-vlogs-header {
+.search-top {
+  background-color: #08446E;
+}
+
+.search-vlogs-header,
+.search-top-header {
   padding: 24px 20px 4px;
   text-align: center;
 }
 
-.search-vlogs-header h1 {
+.search-vlogs-header h1,
+.search-top-header h2 {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
@@ -52,6 +59,10 @@
 
 .search-vlogs .vlogs-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.search-top .vlogs-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (max-width: 900px) {

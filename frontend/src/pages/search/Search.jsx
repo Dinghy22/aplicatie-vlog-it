@@ -10,6 +10,9 @@ export default function SearchPage({ user, onLogout }) {
   const [vlogsLoading, setVlogsLoading] = useState(true);
   const [vlogsError, setVlogsError] = useState("");
   const [likeError,setLikeError] = useState('');
+  const [topVlogs, setTopVlogs] = useState([]);
+  const [topLoading, setTopLoading] = useState(true);
+  const [topError, setTopError] = useState("");
 
   const loadVlogs = useCallback(async () => {
     setVlogsLoading(true);
@@ -38,6 +41,33 @@ export default function SearchPage({ user, onLogout }) {
     }
   }, []);
 
+  const loadTopVlogs = useCallback(async () => {
+    setTopLoading(true);
+    setTopError("");
+
+    try {
+      const response = await fetch("/api/vlogs/top", {
+        method: "GET",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        setTopError(responseText);
+        setTopVlogs([]);
+        return;
+      }
+
+      const responseData = await response.json();
+      setTopVlogs(responseData);
+    } catch {
+      setTopError("Nu am putut încărca clasamentul. Încearcă din nou.");
+      setTopVlogs([]);
+    } finally {
+      setTopLoading(false);
+    }
+  }, []);
+
   const handleLike = useCallback(async (vlog) =>{
     setLikeError("")
     try{
@@ -62,22 +92,23 @@ export default function SearchPage({ user, onLogout }) {
         
       }
       
-    
+     
       return postare;
       
     }));
-  
+  await loadTopVlogs();
 }
 catch(error){
   setLikeError("nu am putut comunica cu server ul. incearca din nou")
 
 }
-
-  }, []);
+ 
+  }, [loadTopVlogs]);
 
   useEffect(() => {
     loadVlogs();
-  }, [loadVlogs]);
+    loadTopVlogs();
+  }, [loadVlogs, loadTopVlogs]);
 
   return (
     <div className="search-page">
@@ -108,6 +139,25 @@ catch(error){
             />
           )}
         </section>
+
+        <aside className="search-top" aria-labelledby="search-top-title">
+          <header className="search-top-header">
+            <h2 id="search-top-title">MOST LIKED</h2>
+          </header>
+
+          {topLoading ? (
+            <p className="vlogs-empty" role="status">Se încarcă clasamentul…</p>
+          ) : topError ? (
+            <p className="vlogs-empty" role="alert">{topError}</p>
+          ) : (
+            <LoadVlogs
+              vlogs={topVlogs}
+              emptyMessage="Nu există încă postări în clasament."
+              showTags={true}
+              canLike={false}
+            />
+          )}
+        </aside>
       </main>
     </div>
   );
