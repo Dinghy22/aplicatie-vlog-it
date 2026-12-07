@@ -1,3 +1,33 @@
+.app-layout {
+  --footer-height: 128px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-page {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-page > :is(.home-page, .register-page, .signin-page, .profile-page, .search-page) {
+  min-height: calc(100vh - var(--footer-height));
+}
+
+.app-page > :is(.register-page, .signin-page) {
+  box-sizing: border-box;
+  padding-top: 100px;
+  padding-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+  .app-layout {
+    --footer-height: 84px;
+  }
+}
+
 .container{
   height: 100vh;
   display: flex;

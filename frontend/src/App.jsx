@@ -8,6 +8,7 @@ import HomePage from './pages/home/Home.jsx'
 import ProtectedRoute from '../ProtectedRoute.jsx'
 import ProfilePage from './pages/profile/Profile.jsx'
 import SearchPage from './pages/search/Search.jsx'
+import Footer from './components/footer/Footer.jsx'
 
 function App() {
   const [user,setUser] = useState(null);
@@ -83,6 +84,8 @@ catch(error){
 
 
   return (
+    <div className="app-layout">
+      <div className="app-page">
     <Routes>
       <Route path="/" element={<LandingPage user={user} onLogout = {hadleLogout} />} />
       <Route path="/login" element={<SignInPage user={user} onLogin={CheckSession} onLogout = {hadleLogout}/>} />
@@ -96,6 +99,9 @@ catch(error){
       
       
 </Routes>
+      </div>
+      <Footer />
+    </div>
   )
 
   

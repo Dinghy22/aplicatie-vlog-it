@@ -650,6 +650,47 @@ app.get("/vlogs/top", async (req, res) => {
     }
 });
 
+// Endpoint public pentru detaliile unei singure postări(nu e folosit in proiect)
+app.get("/vlogs/:id", async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const vlogId = req.params.id;
+
+        if (!mongoose.isObjectIdOrHexString(vlogId)) {
+            return res.status(400).send("ID-ul postării nu este valid.");
+        }
+
+        const vlog = await vlogModel.findById(vlogId);
+
+        if (!vlog) {
+            return res.status(404).send("Postarea nu există.");
+        }
+
+        const likedBy = vlog.likedBy ?? [];
+
+        const likesCount = likedBy.length;
+
+        const isLiked = Boolean(userId) &&
+            likedBy.some(id => id.toString() === userId);
+
+        const postareRaspuns = {
+            _id: vlog._id,
+            name: vlog.name,
+            description: vlog.description,
+            tags: vlog.tags,
+            authorId: vlog.authorId,
+            videoUrl: vlog.videoUrl,
+            isLiked: isLiked,
+            likesCount: likesCount
+        };
+
+        return res.status(200).json(postareRaspuns);
+    }
+    catch (error) {
+        return res.status(500).send("Postarea nu a putut fi încărcată.");
+    }
+});
+
 app.listen(PORT, () =>{
     console.log("backend activ...");
     
